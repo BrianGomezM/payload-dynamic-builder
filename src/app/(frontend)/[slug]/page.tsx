@@ -3,10 +3,16 @@ import React from 'react'
 async function getPage(slug: string) {
   if (!slug) return null
 
+  const serverURL = process.env.NEXT_PUBLIC_SERVER_URL
+
   const res = await fetch(
-    `http://localhost:3000/api/pages?where[slug][equals]=${slug}`,
+    `${serverURL}/api/pages?where[slug][equals]=${slug}`,
     { cache: 'no-store' }
   )
+
+  if (!res.ok) {
+    throw new Error(`Error cargando página: ${res.status}`)
+  }
 
   const data = await res.json()
   return data?.docs?.[0] || null
@@ -22,42 +28,40 @@ export default async function Page({ params }: any) {
 
   return (
     <main>
-
       {page.layout?.map((block: any, i: number) => {
-
         switch (block.blockType) {
-
-          // 🔥 HERO PRO
           case 'hero': {
-
             const alignClass =
-              block.layout?.align === "left"
-                ? "items-start text-left"
-                : "items-center text-center"
+              block.layout?.align === 'left'
+                ? 'items-start text-left'
+                : 'items-center text-center'
 
             const heightClass =
-              block.layout?.height === "full"
-                ? "min-h-screen"
-                : "min-h-[80vh]"
+              block.layout?.height === 'full'
+                ? 'min-h-screen'
+                : 'min-h-[80vh]'
 
-            let backgroundStyle: any = {}
+            const backgroundStyle: any = {}
 
-            if (block.design?.backgroundType === "color") {
+            if (block.design?.backgroundType === 'color') {
               backgroundStyle.background = block.design.backgroundColor
             }
 
-            if (block.design?.backgroundType === "gradient") {
+            if (block.design?.backgroundType === 'gradient') {
               backgroundStyle.background =
-                "linear-gradient(135deg, #0f172a, #2563eb, #3b82f6)"
+                'linear-gradient(135deg, #0f172a, #2563eb, #3b82f6)'
             }
 
-            if (block.design?.backgroundType === "image" && block.design?.backgroundImage?.url) {
+            if (
+              block.design?.backgroundType === 'image' &&
+              block.design?.backgroundImage?.url
+            ) {
               backgroundStyle.backgroundImage = `url(${
                 block.design.backgroundImage?.sizes?.hero?.url ||
                 block.design.backgroundImage.url
               })`
-              backgroundStyle.backgroundSize = "cover"
-              backgroundStyle.backgroundPosition = "center"
+              backgroundStyle.backgroundSize = 'cover'
+              backgroundStyle.backgroundPosition = 'center'
             }
 
             return (
@@ -66,15 +70,14 @@ export default async function Page({ params }: any) {
                 className={`relative flex ${heightClass} text-white`}
                 style={backgroundStyle}
               >
-                {/* Overlay */}
                 {block.design?.overlay && (
                   <div className="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
                 )}
 
-                {/* Content */}
-                <div className={`relative z-10 flex flex-col justify-center px-6 w-full ${alignClass}`}>
+                <div
+                  className={`relative z-10 flex flex-col justify-center px-6 w-full ${alignClass}`}
+                >
                   <div className="max-w-3xl mx-auto">
-
                     <h1 className="text-4xl md:text-6xl font-extrabold leading-tight tracking-tight">
                       {block.content?.title}
                     </h1>
@@ -100,58 +103,54 @@ export default async function Page({ params }: any) {
                         </a>
                       </div>
                     )}
-
                   </div>
                 </div>
               </section>
             )
           }
 
-          // 🧠 TEXT PRO
           case 'text': {
-
             const alignClass =
-              block.align === "left" ? "text-left" : "text-center"
+              block.align === 'left' ? 'text-left' : 'text-center'
 
             const widthClass =
-              block.width === "lg" ? "max-w-5xl" : "max-w-3xl"
+              block.width === 'lg' ? 'max-w-5xl' : 'max-w-3xl'
 
             const bgClass =
-              block.background === "gray"
-                ? "bg-base-200"
-                : block.background === "dark"
-                ? "bg-neutral text-white"
-                : "bg-base-100"
+              block.background === 'gray'
+                ? 'bg-base-200'
+                : block.background === 'dark'
+                ? 'bg-neutral text-white'
+                : 'bg-base-100'
 
             const columnClass =
-              block.columns === "2"
-                ? "md:grid md:grid-cols-2 gap-10"
-                : ""
+              block.columns === '2' ? 'md:grid md:grid-cols-2 gap-10' : ''
 
             return (
               <section key={i} className={`py-24 px-6 ${bgClass}`}>
                 <div className={`${widthClass} mx-auto ${alignClass}`}>
-
                   {block.title && (
                     <h2 className="text-3xl md:text-4xl font-bold mb-8">
                       {block.title}
                     </h2>
                   )}
 
-                  <div className={`space-y-6 text-lg leading-relaxed opacity-80 ${columnClass}`}>
-                    {block.content?.root?.children?.map((child: any, idx: number) => (
-                      <p key={idx}>
-                        {child.children?.map((c: any) => c.text).join('')}
-                      </p>
-                    ))}
+                  <div
+                    className={`space-y-6 text-lg leading-relaxed opacity-80 ${columnClass}`}
+                  >
+                    {block.content?.root?.children?.map(
+                      (child: any, idx: number) => (
+                        <p key={idx}>
+                          {child.children?.map((c: any) => c.text).join('')}
+                        </p>
+                      )
+                    )}
                   </div>
-
                 </div>
               </section>
             )
           }
 
-          // 🔘 BUTTON PRO
           case 'button': {
             return (
               <section
@@ -159,7 +158,6 @@ export default async function Page({ params }: any) {
                 className="py-24 text-center bg-gradient-to-r from-blue-600 to-indigo-700 text-white"
               >
                 <div className="max-w-2xl mx-auto">
-
                   <h2 className="text-3xl md:text-4xl font-bold mb-6">
                     ¿Listo para transformar tu plataforma?
                   </h2>
@@ -170,16 +168,15 @@ export default async function Page({ params }: any) {
 
                   <a
                     href={block.url}
-                    target={block.newTab ? "_blank" : "_self"}
+                    target={block.newTab ? '_blank' : '_self'}
                     className={`btn btn-lg shadow-xl
-                      ${block.variant === "primary" ? "btn-primary" : ""}
-                      ${block.variant === "secondary" ? "btn-secondary" : ""}
-                      ${block.variant === "outline" ? "btn-outline border-white text-white" : ""}
+                      ${block.variant === 'primary' ? 'btn-primary' : ''}
+                      ${block.variant === 'secondary' ? 'btn-secondary' : ''}
+                      ${block.variant === 'outline' ? 'btn-outline border-white text-white' : ''}
                     `}
                   >
                     {block.label}
                   </a>
-
                 </div>
               </section>
             )
@@ -189,7 +186,6 @@ export default async function Page({ params }: any) {
             return null
         }
       })}
-
     </main>
   )
 }
